@@ -4,6 +4,7 @@ Usage: python analyze.py <audio file> [--engine librosa|beat_this]
 Prints JSON: {"duration", "tempo", "beats", "downbeats", "onsets", "engine"} (all times in seconds).
 """
 import argparse
+import contextlib
 import json
 import sys
 
@@ -72,13 +73,15 @@ def main():
     args = parser.parse_args()
 
     engine = args.engine
-    if engine == "beat_this":
-        try:
-            result = analyze_beat_this(args.path)
-        except ImportError:
-            engine = "librosa"
-    if engine == "librosa":
-        result = analyze_librosa(args.path)
+    # stdout is only for the JSON, and PyTorch prints there when it downloads the model
+    with contextlib.redirect_stdout(sys.stderr):
+        if engine == "beat_this":
+            try:
+                result = analyze_beat_this(args.path)
+            except ImportError:
+                engine = "librosa"
+        if engine == "librosa":
+            result = analyze_librosa(args.path)
     result["engine"] = engine
     json.dump(result, sys.stdout)
 
