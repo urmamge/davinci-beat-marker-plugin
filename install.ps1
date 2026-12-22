@@ -65,6 +65,12 @@ foreach ($root in "HKLM:\SOFTWARE\Python\PythonCore", "HKCU:\SOFTWARE\Python\Pyt
 
 Write-Host ""
 Write-Host "Beat Markers installed. In Resolve: Workspace > Scripts > Beat Markers" -ForegroundColor Green
+# Windows doesn't come with this, and librosa can't load without it.
+if (-not (Test-Path (Join-Path $env:SystemRoot "System32\msvcp140.dll"))) {
+    Write-Host ""
+    Write-Host "WARNING: Microsoft's Visual C++ runtime is missing, so songs can't be analysed yet. Install it with:" -ForegroundColor Yellow
+    Write-Host "  winget install --id Microsoft.VCRedist.2015+.x64" -ForegroundColor Yellow
+}
 if ($found.Count -eq 0) {
     Write-Host ""
     Write-Host "WARNING: no 64-bit Python found. Resolve can't run Python scripts without one." -ForegroundColor Yellow
