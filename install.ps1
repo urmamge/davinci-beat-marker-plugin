@@ -18,7 +18,7 @@ function Invoke-Uv {
 
 if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
     Write-Host "Installing uv (Python environment manager)..."
-    & py -m pip install --user --quiet uv
+    & py -m pip install --user --quiet uv==0.14.0
     if ($LASTEXITCODE -ne 0) { throw "Couldn't install uv. Install it from https://docs.astral.sh/uv/ and re-run." }
 }
 
@@ -30,8 +30,7 @@ $Py = Join-Path $Venv "Scripts\python.exe"
 Invoke-Uv pip install --python $Py -r (Join-Path $Repo "requirements.txt")
 if ($BeatThis) {
     Write-Host "Installing beat_this (neural beat/downbeat tracker, downloads PyTorch)..."
-    Invoke-Uv pip install --python $Py torch --index-url https://download.pytorch.org/whl/cpu
-    Invoke-Uv pip install --python $Py "beat_this @ git+https://github.com/CPJKU/beat_this.git"
+    Invoke-Uv pip install --python $Py -r (Join-Path $Repo "requirements-beat-this.txt")
 }
 
 Write-Host "Copying app files..."
@@ -66,6 +65,12 @@ foreach ($root in "HKLM:\SOFTWARE\Python\PythonCore", "HKCU:\SOFTWARE\Python\Pyt
 
 Write-Host ""
 Write-Host "Beat Markers installed. In Resolve: Workspace > Scripts > Beat Markers" -ForegroundColor Green
+# Windows doesn't come with this, and librosa can't load without it.
+if (-not (Test-Path (Join-Path $env:SystemRoot "System32\msvcp140.dll"))) {
+    Write-Host ""
+    Write-Host "WARNING: Microsoft's Visual C++ runtime is missing, so songs can't be analysed yet. Install it with:" -ForegroundColor Yellow
+    Write-Host "  winget install --id Microsoft.VCRedist.2015+.x64" -ForegroundColor Yellow
+}
 if ($found.Count -eq 0) {
     Write-Host ""
     Write-Host "WARNING: no 64-bit Python found. Resolve can't run Python scripts without one." -ForegroundColor Yellow

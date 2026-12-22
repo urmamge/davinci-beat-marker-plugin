@@ -86,6 +86,7 @@ All runs are logged to `%LOCALAPPDATA%\BeatMarkers\beatmarkers.log`. If somethin
 | Problem | Fix |
 |---|---|
 | **Nothing happens when I click the script** | Resolve couldn't load a 64-bit Python. Make sure step 1 is done, re-run `install.ps1`, then fully restart Resolve. If it still does nothing, open **Workspace → Console**, click **Py3**, and look for an error. |
+| **"Numba could not be imported"** | Microsoft's Visual C++ runtime is missing. Run `winget install --id Microsoft.VCRedist.2015+.x64` in PowerShell and try again. |
 | **"Put the song on an audio track"** | The song must be in the *current* timeline on an audio track, as a normal clip (not inside a compound clip). |
 | **Markers are shifted on a song I trimmed** | If every marker is off by exactly the amount you trimmed from the start, open `%LOCALAPPDATA%\BeatMarkers\config.json` and change `"marker_origin": "source"` to `"clip"`. |
 | **Markers are twice as dense or sparse as the beat** | Use **Tempo feel → Half time / Double time**. |
@@ -127,6 +128,8 @@ python -m unittest discover tests   # uses a fake Resolve object model, no Resol
 ```
 
 After editing, re-run `install.ps1` to copy your changes into Resolve. No restart is needed for code changes.
+
+The installer uses the exact versions in `requirements.txt` and `requirements-beat-this.txt`. To update them, run the command at the top of each with `--upgrade` added, `requirements.txt` first.
 
 ## License
 
