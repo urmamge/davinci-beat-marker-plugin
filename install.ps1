@@ -18,7 +18,7 @@ function Invoke-Uv {
 
 if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
     Write-Host "Installing uv (Python environment manager)..."
-    & py -m pip install --user --quiet uv
+    & py -m pip install --user --quiet uv==0.14.0
     if ($LASTEXITCODE -ne 0) { throw "Couldn't install uv. Install it from https://docs.astral.sh/uv/ and re-run." }
 }
 
@@ -30,8 +30,7 @@ $Py = Join-Path $Venv "Scripts\python.exe"
 Invoke-Uv pip install --python $Py -r (Join-Path $Repo "requirements.txt")
 if ($BeatThis) {
     Write-Host "Installing beat_this (neural beat/downbeat tracker, downloads PyTorch)..."
-    Invoke-Uv pip install --python $Py torch --index-url https://download.pytorch.org/whl/cpu
-    Invoke-Uv pip install --python $Py "beat_this @ git+https://github.com/CPJKU/beat_this.git"
+    Invoke-Uv pip install --python $Py -r (Join-Path $Repo "requirements-beat-this.txt")
 }
 
 Write-Host "Copying app files..."

@@ -128,6 +128,8 @@ python -m unittest discover tests   # uses a fake Resolve object model, no Resol
 
 After editing, re-run `install.ps1` to copy your changes into Resolve. No restart is needed for code changes.
 
+The installer uses the exact versions in `requirements.txt` and `requirements-beat-this.txt`. To update them, run the command at the top of each with `--upgrade` added, `requirements.txt` first.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
